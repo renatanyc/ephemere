@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Daily English Trainer — 20-Minute Flow</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f1221">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --bg:#0f1221; --fg:#eef2ff; --muted:#aab3d0; --card:#171a2e; --accent:#7aa2ff; --good:#65d18a; --warn:#ffb86b; --bad:#ff6b6b;
+    --border:#2a2f4a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji"; background:var(--bg); color:var(--fg)}
+  header{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;background:linear-gradient(180deg,var(--bg),rgba(15,18,33,.9));backdrop-filter: blur(6px)}
+  h1{font-size:18px;margin:0}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+  .card{grid-column:span 12;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 14px 12px}
+  @media(min-width:900px){
+    .span6{grid-column:span 6}
+    .span4{grid-column:span 4}
+    .span8{grid-column:span 8}
+  }
+  h2{font-size:16px;margin:0 0 10px}
+  h3{font-size:14px;margin:10px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  label{display:block;font-size:13px;margin:8px 0 4px;color:var(--muted)}
+  input[type="text"], input[type="url"], textarea, select{
+    width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0b0e1b;color:var(--fg);outline:none
+  }
+  textarea{min-height:90px; resize:vertical}
+  button{appearance:none;border:1px solid var(--border);background:#11152a;color:var(--fg);padding:10px 12px;border-radius:10px;cursor:pointer}
+  button.primary{background:var(--accent);border-color:transparent;color:#08122a}
+  button.good{background:var(--good);border-color:transparent;color:#072012}
+  button.warn{background:var(--warn);border-color:transparent;color:#2a1908}
+  button.ghost{background:transparent}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .timer{display:flex;gap:8px;align-items:center;margin:8px 0}
+  .badge{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid var(--border);color:var(--muted)}
+  .pill{border:1px solid var(--border);padding:6px 10px;border-radius:999px}
+  .list{display:grid;gap:8px}
+  .vocab-item{border:1px dashed var(--border);padding:10px;border-radius:12px;background:#0d1122}
+  .muted{color:var(--muted)}
+  .progress{height:8px;background:#0b0f1d;border-radius:999px;overflow:hidden;margin-top:8px;border:1px solid var(--border)}
+  .progress > div{height:100%;background:var(--accent);width:0}
+  .reveal{background:#0a0d18;border:1px dashed var(--border);padding:8px;border-radius:8px;cursor:pointer}
+  .small{font-size:12px}
+  .divider{height:1px;background:var(--border);margin:10px 0}
+  .right{margin-left:auto}
+  .danger{color:var(--bad)}
+  .success{color:var(--good)}
+  .kbd{font:12px/1.2 ui-monospace, SFMono-Regular, Menlo, Monaco; background:#0b0f1d; border:1px solid var(--border); padding:2px 6px; border-radius:6px}
+
+  /* sentence entry as wide single-line boxes */
+  .sentence-box {
+    display:block;
+    width:100%;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid var(--border);
+    background:#0b0e1b;
+    color:var(--fg);
+    font-size:15px;
+    margin-bottom:10px;
+  }
+
+  /* scrollable vocab list to keep layout compact */
+  #vocabList {
+    max-height: 260px;
+    overflow-y: auto;
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:8px;
+    background:#0d1122;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🌟 Daily English Trainer — 20-Minute Plan</h1>
+    <div class="row">
+      <button id="exportBtn" title="Download your data">Export</button>
+      <label class="kbd" for="importFile" title="Import a backup">Import</label>
+      <input type="file" id="importFile" accept="application/json" style="display:none">
+      <span class="badge" id="todayBadge"></span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- WARM-UP -->
+      <section class="card span6" id="warmup">
+        <h2>1) Warm-Up (2 min)</h2>
+        <div class="timer">
+          <span class="badge">⏱ 02:00</span>
+          <button class="primary" data-timer-start="warmup">Start</button>
+          <button class="ghost" data-timer-pause="warmup">Pause</button>
+          <button class="ghost" data-timer-reset="warmup">Reset</button>
+          <strong id="warmupTime">02:00</strong>
+          <div class="progress" style="flex:1"><div id="warmupBar"></div></div>
+        </div>
+        <label>Your reading material (paste text or a URL)</label>
+        <textarea id="warmupInput" placeholder="Paste a short paragraph, news link, or book excerpt..."></textarea>
+        <div class="row">
+          <button id="saveWarmup" class="primary">Save Warm-Up</button>
+          <a id="openWarmupLink" class="pill" href="#" target="_blank" rel="noopener">Open Link</a>
+          <span class="muted small">Tip: Read aloud clearly—don’t worry about mistakes yet.</span>
+        </div>
+      </section>
+
+      <!-- VOCABULARY -->
+      <section class="card span6" id="vocab">
+        <h2>2) Vocabulary (8 min) — Learn 5+ words</h2>
+        <div class="timer">
+          <span class="badge">⏱ 08:00</span>
+          <button class="primary" data-timer-start="vocab">Start</button>
+          <button class="ghost" data-timer-pause="vocab">Pause</button>
+          <button class="ghost" data-timer-reset="vocab">Reset</button>
+          <strong id="vocabTime">08:00</strong>
+          <div class="progress" style="flex:1"><div id="vocabBar"></div></div>
+        </div>
+
+        <label>Word</label>
+        <input id="wWord" type="text" placeholder="resilient" />
+
+        <label>Meaning</label>
+        <input id="wMeaning" type="text" placeholder="able to recover quickly" />
+
+        <label>Example sentence</label>
+        <input id="wExample" type="text" class="sentence-box"
+               placeholder="She is resilient after facing many challenges." />
+
+        <label>Your sentence</label>
+        <input id="wMine" type="text" class="sentence-box"
+               placeholder="I want to be resilient when I make mistakes in English." />
+
+        <div class="row" style="margin-top:8px">
+          <button id="addWord" class="primary">Add word</button>
+          <button id="cancelEdit" class="ghost" style="display:none">Cancel</button>
+          <button id="say3" class="pill">Say word ×3 ✅</button>
+          <span class="muted small">Pro tip: press <span class="kbd">Enter</span> in any field to add quickly.</span>
+          <span class="right small muted" id="vocabCount">0 today</span>
+        </div>
+
+        <div class="divider"></div>
+        <h3>Today’s words</h3>
+        <div class="list" id="vocabList"></div>
+      </section>
+
+      <!-- PRONUNCIATION -->
+      <section class="card span6" id="pronunciation">
+        <h2>3) Pronunciation/Shadowing (5 min)</h2>
+        <div class="timer">
+          <span class="badge">⏱ 05:00</span>
+          <button class="primary" data-timer-start="pron">Start</button>
+          <button class="ghost" data-timer-pause="pron">Pause</button>
+          <button class="ghost" data-timer-reset="pron">Reset</button>
+          <strong id="pronTime">05:00</strong>
+          <div class="progress" style="flex:1"><div id="pronBar"></div></div>
+        </div>
+        <label>Clip URL (YouTube, podcast page, etc.)</label>
+        <input id="clipUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+        <div class="row">
+          <input id="clipFile" type="file" accept="audio/*" />
+          <button id="loadClip" class="primary">Load Clip</button>
+          <span class="muted small">Choose 30–60s. Listen → repeat sentence by sentence → match intonation.</span>
+        </div>
+        <div id="clipArea" style="margin-top:8px"></div>
+        <label style="margin-top:10px">Weekly focus sounds</label>
+        <div class="row">
+          <select id="focus1">
+            <option value="">(none)</option>
+            <option>th (think)</option><option>th (this)</option>
+            <option>r / l</option><option>v / w</option>
+            <option>short i / long ee</option><option>schwa / stress</option>
+            <option>word stress</option><option>intonation</option>
+          </select>
+          <select id="focus2">
+            <option value="">(none)</option>
+            <option>th (think)</option><option>th (this)</option>
+            <option>r / l</option><option>v / w</option>
+            <option>short i / long ee</option><option>schwa / stress</option>
+            <option>word stress</option><option>intonation</option>
+          </select>
+          <button id="saveFocus" class="pill">Save focus</button>
+          <span class="small muted" id="focusSaved"></span>
+        </div>
+      </section>
+
+      <!-- SPEAKING PRACTICE -->
+      <section class="card span6" id="speaking">
+        <h2>4) Speaking Practice (5 min)</h2>
+        <div class="timer">
+          <span class="badge">⏱ 05:00</span>
+          <button class="primary" data-timer-start="speak">Start</button>
+          <button class="ghost" data-timer-pause="speak">Pause</button>
+          <button class="ghost" data-timer-reset="speak">Reset</button>
+          <strong id="speakTime">05:00</strong>
+          <div class="progress" style="flex:1"><div id="speakBar"></div></div>
+        </div>
+        <div class="row">
+          <button id="recBtn" class="primary">🎙️ Start 1-min recording</button>
+          <button id="stopBtn" disabled class="ghost">Stop</button>
+          <span class="muted small">Talk ~1 minute about your day/food/hobbies.</span>
+        </div>
+        <div id="recordings" class="list" style="margin-top:10px"></div>
+        <label style="margin-top:8px">1 thing to improve</label>
+        <input id="improveNote" type="text" placeholder="e.g., slow down; pronounce th; use today's word..." />
+        <div class="row" style="margin-top:8px">
+          <button id="saveImprove" class="pill">Save note</button>
+          <span class="small muted" id="improveSaved"></span>
+        </div>
+      </section>
+
+      <!-- REVIEW -->
+      <section class="card span12" id="review">
+        <h2>5) Review (1 min) — Recall today’s 5 words</h2>
+        <div class="timer">
+          <span class="badge">⏱ 01:00</span>
+          <button class="primary" data-timer-start="review">Start</button>
+          <button class="ghost" data-timer-pause="review">Pause</button>
+          <button class="ghost" data-timer-reset="review">Reset</button>
+          <strong id="reviewTime">01:00</strong>
+          <div class="progress" style="flex:1"><div id="reviewBar"></div></div>
+        </div>
+        <div id="reviewList" class="list" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:8px">
+          <button id="markComplete" class="good">Mark day complete ✅</button>
+          <span class="small muted" id="completeSaved"></span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+<script>
+/* ========= Utilities & Storage ========= */
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const todayStr = () => new Date().toISOString().slice(0,10); // YYYY-MM-DD
+$('#todayBadge').textContent = `Today: ${todayStr()}`;
+
+const STORE_KEY = 'enTrainer.v1';
+let store = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+if(!store.days) store.days = {};
+if(!store.recordings) store.recordings = {}; // {date: [ {name, dataUrl, ms} ]}
+if(!store.focus) store.focus = {}; // {weekKey: {f1,f2}}
+save();
+
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }
+
+/* Export / Import */
+$('#exportBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(store,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `english-trainer-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+$('#importFile').addEventListener('change', async e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const text = await file.text();
+  try { store = JSON.parse(text); save(); location.reload(); }
+  catch(err){ alert('Import failed: ' + err.message); }
+});
+
+/* ======= Timers ======= */
+function Timer(totalSeconds, idPrefix){
+  this.total = totalSeconds; this.left = totalSeconds; this.idPrefix = idPrefix; this.interval = null;
+  this.timeEl = document.getElementById(idPrefix+'Time');
+  this.barEl  = document.getElementById(idPrefix+'Bar');
+  const fmt = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+  this.render = ()=>{ this.timeEl.textContent = fmt(this.left); this.barEl.style.width = (100*(1 - this.left/this.total))+'%'; };
+  this.start = ()=>{
+    if(this.interval) return;
+    const tick = ()=>{
+      if(this.left<=0){ clearInterval(this.interval); this.interval=null; this.left=0; this.render(); return; }
+      this.left--; this.render();
+    };
+    this.interval = setInterval(tick, 1000); 
+  };
+  this.pause = ()=>{ clearInterval(this.interval); this.interval=null; };
+  this.reset = ()=>{ this.left=this.total; this.render(); };
+  this.render();
+}
+const timers = {
+  warmup: new Timer(120,'warmup'),
+  vocab:  new Timer(480,'vocab'),
+  pron:   new Timer(300,'pron'),
+  speak:  new Timer(300,'speak'),
+  review: new Timer(60,'review'),
+};
+document.body.addEventListener('click', e=>{
+  const start = e.target.dataset.timerStart, pause = e.target.dataset.timerPause, reset = e.target.dataset.timerReset;
+  if(start) timers[start].start();
+  if(pause) timers[pause].pause();
+  if(reset) timers[reset].reset();
+});
+
+/* ======= Day structure helpers ======= */
+function ensureDay(date=todayStr()){
+  if(!store.days[date]) store.days[date] = { warmup:'', vocab:[], notes:'', reviewDone:false };
+  return store.days[date];
+}
+
+/* ======= Warm-up ======= */
+const warmupText = $('#warmupInput');
+$('#saveWarmup').addEventListener('click', ()=>{
+  const d = ensureDay(); d.warmup = warmupText.value.trim(); save();
+  $('#openWarmupLink').href = d.warmup.startsWith('http') ? d.warmup : '#';
+});
+warmupText.addEventListener('input', ()=>{ const v = warmupText.value.trim(); $('#openWarmupLink').href = v.startsWith('http')? v : '#'; });
+
+/* ======= Vocabulary ======= */
+const wordInputs = { w:$('#wWord'), m:$('#wMeaning'), e:$('#wExample'), mine:$('#wMine') };
+
+let editingIndex = null; // null = adding, number = editing idx
+
+function setEditingMode(idx){
+  editingIndex = idx;
+  const addBtn = document.getElementById('addWord');
+  const cancelBtn = document.getElementById('cancelEdit');
+
+  if(idx===null){
+    addBtn.textContent = 'Add word';
+    cancelBtn.style.display = 'none';
+    wordInputs.w.value = '';
+    wordInputs.m.value = '';
+    wordInputs.e.value = '';
+    wordInputs.mine.value = '';
+    wordInputs.w.focus();
+  }else{
+    const d = ensureDay();
+    const it = d.vocab[idx];
+    wordInputs.w.value = it.word || '';
+    wordInputs.m.value = it.meaning || '';
+    wordInputs.e.value = it.example || '';
+    wordInputs.mine.value = it.mine || '';
+    addBtn.textContent = 'Save changes';
+    cancelBtn.style.display = 'inline-block';
+    wordInputs.w.focus();
+  }
+}
+
+function renderVocab(){
+  const day = ensureDay();
+  // sort newest → oldest
+  const sorted = [...day.vocab].sort((a,b)=> b.time - a.time);
+
+  $('#vocabCount').textContent = `${day.vocab.length} today`;
+  const list = $('#vocabList'); 
+  list.innerHTML='';
+
+  sorted.forEach((it)=>{
+    const idx = day.vocab.indexOf(it); // map actions to original array
+    const div = document.createElement('div'); 
+    div.className='vocab-item';
+    div.innerHTML = `
+      <div class="row">
+        <strong>${it.word}</strong>
+        <span class="badge">${it.said3?'said ×3':'say ×3'}</span>
+        <span class="right small muted">${new Date(it.time).toLocaleTimeString()}</span>
+      </div>
+      <div class="muted small">${it.meaning}</div>
+      <div class="small">Example: <em>${it.example || '—'}</em></div>
+      <div class="small">Your sentence: <em>${it.mine || '—'}</em></div>
+      <div class="row" style="margin-top:6px">
+        <button data-say3="${idx}" class="pill">Toggle say ×3</button>
+        <button data-editword="${idx}" class="pill">Edit</button>
+        <button data-delword="${idx}" class="ghost danger">Delete</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+document.getElementById('addWord').addEventListener('click', ()=>{
+  const w = wordInputs.w.value.trim(); if(!w) return;
+  const d = ensureDay();
+  const payload = {
+    word:w,
+    meaning:wordInputs.m.value.trim(),
+    example:wordInputs.e.value.trim(),
+    mine:wordInputs.mine.value.trim(),
+    said3: (editingIndex!==null ? d.vocab[editingIndex].said3 : false),
+    time: (editingIndex!==null ? d.vocab[editingIndex].time : Date.now())
+  };
+  if(editingIndex===null){
+    d.vocab.push(payload);
+  }else{
+    d.vocab[editingIndex] = payload;
+  }
+  save(); renderVocab(); renderReview(); setEditingMode(null);
+});
+document.getElementById('cancelEdit').addEventListener('click', ()=> setEditingMode(null));
+
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.activeElement && ['wWord','wMeaning','wExample','wMine'].includes(document.activeElement.id)){
+    e.preventDefault(); document.getElementById('addWord').click();
+  }
+});
+document.getElementById('say3').addEventListener('click', ()=>{
+  const w = wordInputs.w.value.trim(); if(!w) return alert('Type the word first, then click Say ×3 after you actually say it three times.');
+});
+document.getElementById('vocabList').addEventListener('click', e=>{
+  const idxSay = e.target.dataset.say3, idxDel = e.target.dataset.delword, idxEdit = e.target.dataset.editword;
+  if(idxSay!==undefined){ const d = ensureDay(); d.vocab[idxSay].said3 = !d.vocab[idxSay].said3; save(); renderVocab(); }
+  if(idxDel!==undefined){ const d = ensureDay(); d.vocab.splice(+idxDel,1); save(); renderVocab(); renderReview(); }
+  if(idxEdit!==undefined){ setEditingMode(+idxEdit); }
+});
+renderVocab();
+
+/* ======= Pronunciation / Shadowing ======= */
+function weekKey(d=new Date()){ const year=d.getUTCFullYear(); const oneJan=new Date(Date.UTC(year,0,1)); const day=Math.floor((d - oneJan)/86400000); const wk=Math.ceil((day + oneJan.getUTCDay()+1)/7); return `${year}-W${wk}`; }
+function renderFocus(){
+  const wk = weekKey(); const f = store.focus[wk] || {f1:'', f2:''};
+  document.getElementById('focus1').value = f.f1 || ''; document.getElementById('focus2').value = f.f2 || '';
+}
+document.getElementById('saveFocus').addEventListener('click', ()=>{
+  const wk = weekKey();
+  store.focus[wk] = { f1: document.getElementById('focus1').value, f2: document.getElementById('focus2').value };
+  save(); document.getElementById('focusSaved').textContent = `Saved for ${wk}`; setTimeout(()=>document.getElementById('focusSaved').textContent='',1500);
+});
+renderFocus();
+
+document.getElementById('loadClip').addEventListener('click', ()=>{
+  const url = document.getElementById('clipUrl').value.trim();
+  const file = document.getElementById('clipFile').files[0];
+  const area = document.getElementById('clipArea'); area.innerHTML='';
+  if(url){
+    if(url.includes('youtube.com') || url.includes('youtu.be')){
+      const vid = url.includes('watch?v=') ? new URL(url).searchParams.get('v') : url.split('/').pop();
+      area.innerHTML = `<div class="small muted">YouTube embed</div><div style="aspect-ratio:16/9"><iframe width="100%" height="100%" src="https://www.youtube.com/embed/${vid}" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe></div>`;
+    } else {
+      area.innerHTML = `<a class="pill" href="${url}" target="_blank" rel="noopener">Open clip page ↗</a>`;
+    }
+  } else if(file){
+    const src = URL.createObjectURL(file);
+    area.innerHTML = `<audio controls src="${src}"></audio>`;
+  } else {
+    alert('Paste a URL or choose an audio file.');
+  }
+});
+
+/* ======= Speaking: recording ======= */
+let media, chunks=[], rec;
+const recBtn = document.getElementById('recBtn'), stopBtn=document.getElementById('stopBtn');
+function addRecording(name, dataUrl, ms){
+  const d = todayStr();
+  if(!store.recordings[d]) store.recordings[d]=[];
+  store.recordings[d].push({name, dataUrl, ms, time:Date.now()}); save(); renderRecordings();
+}
+function renderRecordings(){
+  const list = document.getElementById('recordings'); list.innerHTML='';
+  const arr = store.recordings[todayStr()]||[];
+  if(!arr.length){ list.innerHTML = `<span class="muted small">No recordings yet.</span>`; return; }
+  arr.forEach((r, i)=>{
+    const div=document.createElement('div'); div.className='vocab-item';
+    div.innerHTML = `
+      <div class="row">
+        <strong>${r.name}</strong>
+        <span class="badge">${Math.round(r.ms/1000)}s</span>
+        <span class="right small muted">${new Date(r.time).toLocaleTimeString()}</span>
+      </div>
+      <audio controls src="${r.dataUrl}"></audio>
+      <div class="row" style="margin-top:6px">
+        <a class="pill" download="${r.name}.webm" href="${r.dataUrl}">Download</a>
+        <button class="ghost danger" data-delrec="${i}">Delete</button>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+document.getElementById('recordings').addEventListener('click', e=>{
+  const i = e.target.dataset.delrec; if(i===undefined) return;
+  const arr = store.recordings[todayStr()]||[]; arr.splice(+i,1); save(); renderRecordings();
+});
+renderRecordings();
+
+recBtn.addEventListener('click', async ()=>{
+  try{
+    media = await navigator.mediaDevices.getUserMedia({audio:true});
+    rec = new MediaRecorder(media, {mimeType: 'audio/webm'});
+    chunks=[]; rec.ondataavailable = e=>chunks.push(e.data);
+    rec.onstop = async ()=>{
+      const blob = new Blob(chunks, {type:'audio/webm'});
+      let ms = 60000;
+      try {
+        const arrBuf = await blob.arrayBuffer();
+        ms = (arrBuf.byteLength/16000)*1000;
+      } catch {}
+      const reader = new FileReader();
+      reader.onloadend = ()=> addRecording('mini-monologue-'+new Date().toISOString().slice(11,19).replace(/:/g,'-'), reader.result, ms);
+      reader.readAsDataURL(blob);
+      media.getTracks().forEach(t=>t.stop());
+      recBtn.disabled=false; stopBtn.disabled=true;
+    };
+    rec.start(); recBtn.disabled=true; stopBtn.disabled=false;
+    setTimeout(()=>{ if(rec && rec.state==='recording') rec.stop(); }, 65000);
+  }catch(err){ alert('Mic permission or recording error: ' + err.message); }
+});
+stopBtn.addEventListener('click', ()=>{ if(rec && rec.state==='recording') rec.stop(); });
+
+/* ======= Improve note ======= */
+document.getElementById('saveImprove').addEventListener('click', ()=>{
+  const d = ensureDay(); d.notes = document.getElementById('improveNote').value.trim(); save();
+  document.getElementById('improveSaved').textContent = 'Saved'; setTimeout(()=>document.getElementById('improveSaved').textContent='',1500);
+});
+
+/* ======= Review ======= */
+function renderReview(){
+  const day = ensureDay();
+  const words = [...day.vocab].sort((a,b)=> b.time - a.time).slice(0,5);
+  const box = document.getElementById('reviewList'); box.innerHTML='';
+  if(words.length===0){ box.innerHTML = `<span class="muted small">Add words above to unlock today’s review.</span>`; return; }
+  words.forEach((w,i)=>{
+    const div = document.createElement('div'); div.className='vocab-item';
+    div.innerHTML = `
+      <div class="row"><strong>${i+1}. ${w.word}</strong><span class="badge">Recall without looking</span></div>
+      <div class="reveal small" data-reveal>
+        <em>Tap to reveal meaning & examples</em>
+        <div style="display:none" class="small">
+          <div>Meaning: ${w.meaning||'—'}</div>
+          <div>Example: <em>${w.example||'—'}</em></div>
+          <div>Your sentence: <em>${w.mine||'—'}</em></div>
+        </div>
+      </div>`;
+    box.appendChild(div);
+  });
+}
+document.getElementById('reviewList').addEventListener('click', e=>{
+  if(e.target.closest('[data-reveal]')){
+    const wrap = e.target.closest('[data-reveal]');
+    const inner = wrap.querySelector('div'); if(!inner) return;
+    inner.style.display = inner.style.display==='none' ? 'block' : 'none';
+  }
+});
+renderReview();
+
+/* ======= Restore Today on load ======= */
+(function init(){
+  const d = ensureDay();
+  document.getElementById('warmupInput').value = d.warmup || '';
+  document.getElementById('openWarmupLink').href = (d.warmup||'').startsWith('http') ? d.warmup : '#';
+  document.getElementById('improveNote').value = d.notes || '';
+})();
+
+/* Pause timers when backgrounded */
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ Object.values(timers).forEach(t=>t.pause()); }
+});
+
+/* PWA: register service worker */
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(console.error);
+}
+</script>
+</body>
+</html>
